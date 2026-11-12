@@ -19,6 +19,7 @@
     font-family: "Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;
     min-height: 100vh;
     padding: 24px 16px 60px;
+    padding-top: max(24px, calc(env(safe-area-inset-top) + 12px));
   }
 
   /* ---- Header (compressed to 1 line) ---- */
@@ -89,24 +90,43 @@
   .tag {
     background: var(--accent);
     color: #fff;
-    font-size: .78rem;
-    padding: 3px 10px;
+    font-size: .85rem;
+    min-height: 36px;
+    padding: 0 0 0 12px;
     border-radius: 20px;
     display: flex;
     align-items: center;
-    gap: 5px;
     white-space: nowrap;
   }
-  .tag-del { cursor: pointer; opacity: .7; font-size: .85rem; line-height:1; }
+  .tag-del {
+    position: relative;
+    align-self: stretch;
+    width: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    color: inherit;
+    font: inherit;
+    font-size: .85rem;
+    line-height: 1;
+    cursor: pointer;
+    opacity: .7;
+  }
+  /* 見た目は小さいまま、当たり判定を44px角に広げる */
+  .tag-del::after { content: ''; position: absolute; inset: -4px -10px -4px -2px; }
   .tag-del:hover { opacity: 1; }
   #ingredient-input {
     background: transparent;
     border: none;
     outline: none;
     color: var(--text);
-    font-size: .9rem;
+    font-size: 16px;
     flex: 1;
     min-width: 120px;
+    min-height: 36px;
+    padding: 0 6px;
   }
   .tag-hint { font-size: .72rem; color: var(--muted); margin-top: 5px; }
 
@@ -115,7 +135,8 @@
     border: 1px solid var(--border);
     border-radius: 8px;
     color: var(--text);
-    font-size: .9rem;
+    font-size: 16px;
+    min-height: 44px;
     padding: 10px 12px;
     width: 100%;
     outline: none;
@@ -126,7 +147,7 @@
   }
   select option { background: var(--card2); }
 
-  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
 
   /* Submit button */
   .btn-suggest {
@@ -289,7 +310,7 @@
     margin-bottom: 2px;
   }
   .recipe-title-en { font-size: .78rem; color: var(--muted); margin-bottom: 8px; }
-  .recipe-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .recipe-badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
   .badge {
     font-size: .7rem;
     padding: 2px 9px;
@@ -473,6 +494,7 @@
     border: 1px solid var(--border);
     border-radius: 16px 16px 0 0;
     padding: 20px 20px 32px;
+    padding-bottom: calc(32px + env(safe-area-inset-bottom));
     width: 100%;
     max-width: 640px;
     animation: slideUp .2s ease;
@@ -502,20 +524,25 @@
   .toast {
     position: fixed;
     bottom: 24px;
+    bottom: calc(24px + env(safe-area-inset-bottom));
     left: 50%;
     transform: translateX(-50%) translateY(0);
+    width: max-content;
+    max-width: calc(100vw - 32px);
     background: var(--card2);
     border: 1px solid var(--accent);
     color: var(--accent);
-    font-size: .82rem;
+    font-size: .85rem;
     font-weight: 600;
-    padding: 9px 18px;
-    border-radius: 24px;
+    line-height: 1.5;
+    text-align: center;
+    padding: 10px 18px;
+    border-radius: 18px;
     pointer-events: none;
     opacity: 0;
     transition: opacity .2s, transform .2s;
     z-index: 200;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
   .toast.show { opacity: 1; }
 
@@ -524,9 +551,11 @@
     background: rgba(108,138,255,.15);
     border: 1px solid var(--accent);
     color: var(--accent);
-    font-size: .72rem;
-    padding: 2px 9px;
-    border-radius: 12px;
+    font-size: .85rem;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px 14px;
+    border-radius: 22px;
     cursor: pointer;
     white-space: nowrap;
     flex-shrink: 0;
@@ -544,6 +573,7 @@
     text-align: right;
   }
   .timer-done { color: var(--green); }
+  .timer-display:empty { display: none; }
 
   /* ---- Chat ---- */
   .chat-section {
@@ -555,9 +585,10 @@
     background: none;
     border: 1px solid var(--border);
     color: var(--muted);
-    font-size: .78rem;
-    padding: 5px 12px;
-    border-radius: 6px;
+    font-size: .85rem;
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 8px;
     cursor: pointer;
     width: 100%;
     text-align: left;
@@ -615,7 +646,9 @@
     border: 1px solid var(--border);
     border-radius: 8px;
     color: var(--text);
-    font-size: .85rem;
+    font-size: 16px;
+    min-width: 0;
+    min-height: 44px;
     padding: 8px 12px;
     outline: none;
     transition: border-color .15s;
@@ -625,8 +658,9 @@
     background: var(--accent);
     border: none;
     color: #fff;
-    font-size: .85rem;
-    padding: 8px 14px;
+    min-height: 44px;
+    font-size: .9rem;
+    padding: 8px 16px;
     border-radius: 8px;
     cursor: pointer;
     white-space: nowrap;
@@ -637,18 +671,17 @@
 
   /* ---- Copy button ---- */
   .btn-copy {
-    position: absolute;
-    top: 14px;
-    right: 14px;
+    margin-left: auto;
     background: transparent;
     border: 1px solid var(--border);
     color: var(--muted);
-    font-size: .75rem;
-    padding: 6px 13px;
-    border-radius: 6px;
+    font-size: .8rem;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 8px;
     cursor: pointer;
     transition: color .15s, border-color .15s;
-    min-width: 86px;
+    min-width: 96px;
     text-align: center;
     white-space: nowrap;
     -webkit-tap-highlight-color: transparent;
@@ -726,10 +759,7 @@
 .btn-ghost .count { color: var(--accent); margin-left: 4px; }
 
 /* ---- 提案カードの複数選択 ---- */
-.card-check {
-  position: absolute; top: 12px; left: 12px; width: 22px; height: 22px;
-  accent-color: var(--accent); cursor: pointer; z-index: 2;
-}
+.card-check { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 .recipe-card.selected { outline: 2px solid var(--accent); outline-offset: -2px; }
 .sum-card .sum-ings { font-size: .74rem; color: var(--muted); margin-top: 8px; line-height: 1.5; }
 .sum-card .sum-missing { font-size: .74rem; color: var(--accent2); margin-top: 4px; }
@@ -742,18 +772,21 @@
   box-shadow: 0 -6px 24px rgba(0,0,0,.4);
 }
 .multi-bar.show { display: flex; }
-.multi-bar .mb-count { font-size: .82rem; font-weight: 800; margin-right: auto; }
+.multi-bar .mb-count { font-weight: 800; }
 .multi-bar button {
+  flex: 1 1 auto; min-height: 44px; white-space: nowrap;
   background: var(--accent); color: #fff; border: none; border-radius: 999px;
-  padding: 9px 14px; font-size: .8rem; font-weight: 800; cursor: pointer;
+  padding: 8px 10px; font-size: .85rem; font-weight: 800; cursor: pointer;
 }
-.multi-bar button.sub { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+.multi-bar button.sub { flex: 0 0 auto; background: var(--card); color: var(--text); border: 1px solid var(--border); }
 
 /* ---- フルスクリーンパネル（履歴・買い物リスト・タイムライン） ---- */
 .panel-overlay {
   position: fixed; inset: 0; z-index: 100; background: rgba(6,8,14,.72);
   display: none; align-items: flex-start; justify-content: center; padding: 16px;
   overflow-y: auto; backdrop-filter: blur(3px);
+  padding-top: max(16px, calc(env(safe-area-inset-top) + 8px));
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
 }
 .panel-overlay.open { display: flex; }
 .panel {
@@ -764,13 +797,13 @@
 .panel-title { font-size: 1rem; font-weight: 800; flex: 1; }
 .panel-close {
   background: none; border: 1px solid var(--border); color: var(--muted);
-  border-radius: 8px; width: 32px; height: 32px; font-size: 1rem; cursor: pointer;
+  border-radius: 8px; width: 44px; height: 44px; font-size: 1rem; cursor: pointer;
 }
 .panel-close:hover { color: var(--text); border-color: var(--accent); }
 .panel-tools { display: flex; gap: 8px; margin-bottom: 10px; }
 .panel-tools input, .panel-tools select {
   background: var(--bg); border: 1px solid var(--border); color: var(--text);
-  border-radius: 8px; padding: 9px 11px; font-size: .85rem; font-family: inherit;
+  border-radius: 8px; padding: 9px 11px; font-size: 16px; font-family: inherit;
 }
 .panel-tools input { flex: 1; min-width: 0; }
 .panel-foot { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
@@ -796,12 +829,14 @@
   display: flex; flex-direction: column; gap: 6px;
 }
 .hist-card:hover { border-color: var(--accent); }
-.hist-card-title { font-size: .92rem; font-weight: 800; padding-right: 22px; line-height: 1.35; }
+.hist-card-title { font-size: .92rem; font-weight: 800; padding-right: 44px; line-height: 1.35; }
 .hist-card-meta { font-size: .72rem; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; }
 .hist-card-ings { font-size: .72rem; color: var(--muted); line-height: 1.45; }
 .hist-del {
-  position: absolute; top: 8px; right: 8px; background: none; border: none;
-  color: var(--muted); font-size: .8rem; cursor: pointer; padding: 4px;
+  position: absolute; top: 0; right: 0; width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  background: none; border: none;
+  color: var(--muted); font-size: .9rem; cursor: pointer; padding: 0;
 }
 .hist-del:hover { color: var(--red); }
 
@@ -812,9 +847,10 @@
   border-bottom: 1px solid var(--border); padding-bottom: 6px; margin-bottom: 8px;
 }
 .sl-item {
-  display: flex; align-items: flex-start; gap: 9px; padding: 6px 0; font-size: .87rem;
+  display: flex; align-items: center; gap: 10px; padding: 4px 0; font-size: .87rem;
 }
-.sl-item input { margin-top: 3px; accent-color: var(--green); flex-shrink: 0; }
+label.sl-item { min-height: 44px; cursor: pointer; }
+.sl-item input { width: 22px; height: 22px; margin: 0; accent-color: var(--green); flex-shrink: 0; }
 .sl-item.checked span.nm { text-decoration: line-through; color: var(--muted); }
 .sl-item .amt { color: var(--gold); font-weight: 700; margin-left: auto; white-space: nowrap; }
 .sl-used { font-size: .68rem; color: var(--muted); display: block; }
@@ -859,10 +895,7 @@
 }
 .hist-bar button.sub { background: var(--card); color: var(--text); border: 1px solid var(--border); }
 
-.hist-check {
-  position: absolute; top: 10px; left: 10px; width: 19px; height: 19px;
-  accent-color: var(--accent); cursor: pointer; z-index: 2;
-}
+.hist-check { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 .hist-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
 .hist-card.has-check .hist-card-title { padding-left: 26px; }
 
@@ -912,3 +945,365 @@
 /* バッジとサムネイルのクレジットはタップを奪わない（カード全体のタップを優先） */
 .photo-note { pointer-events: none; }
 span.photo-credit { pointer-events: none; }
+
+/* ==========================================================================
+   UX改善 Phase 1
+   ========================================================================== */
+
+.hint { font-size: .78rem; color: var(--muted); }
+select { text-overflow: ellipsis; }
+
+/* 食材入力: 入力欄 +「＋ 追加」ボタン */
+.tag-row { display: flex; gap: 8px; align-items: flex-start; }
+.tag-row .tag-input-wrap { flex: 1; min-width: 0; }
+.btn-tag-add {
+  flex: 0 0 auto; height: 48px; padding: 0 14px; white-space: nowrap;
+  background: var(--accent); color: #fff; border: none; border-radius: 8px;
+  font-family: inherit; font-size: .9rem; font-weight: 700; cursor: pointer;
+}
+.btn-tag-add:active { transform: scale(.97); }
+
+/* チェックボックスの当たり判定を44px角に広げる（見た目は22pxのまま） */
+.chk-hit {
+  position: absolute; top: 0; left: 0; z-index: 2;
+  width: 44px; height: 44px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 選択バーが出ている間は、バーに隠れないよう下余白とトースト位置を足す */
+body.has-multibar { padding-bottom: calc(var(--mb-h, 72px) + 24px); }
+body.has-multibar .toast { bottom: calc(var(--mb-h, 72px) + 12px); }
+
+/* キーボード操作時のフォーカス表示 */
+button:focus-visible, summary:focus-visible, select:focus-visible, a:focus-visible,
+input[type=checkbox]:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+.tag-del:focus-visible { outline-color: #fff; outline-offset: -6px; border-radius: 50%; }
+
+@media (max-width: 480px) {
+  .form-card { padding: 18px 14px; }
+  .row2 { gap: 10px; }
+}
+
+/* ==========================================================================
+   UX改善 Phase 2
+   ========================================================================== */
+
+/* 「元に戻す」付きトースト。押せるのは表示中だけ */
+.toast.has-action { display: flex; align-items: center; gap: 10px; text-align: left; padding: 4px 6px 4px 16px; }
+.toast.show.has-action { pointer-events: auto; }
+.toast-msg { flex: 1 1 auto; min-width: 0; padding: 6px 0; }
+.toast-action {
+  flex: 0 0 auto; min-width: 44px; min-height: 44px; padding: 0 14px;
+  background: var(--accent); color: #fff; border: none; border-radius: 14px;
+  font: inherit; font-weight: 800; white-space: nowrap; cursor: pointer;
+}
+.toast-action:active { transform: scale(.97); }
+
+/* 条件の要約バー: 結果があるときだけ出し、条件欄を畳む */
+.form-summary { display: none; max-width: 640px; margin: 0 auto 14px; }
+body.has-results .form-summary { display: block; }
+body.form-collapsed .form-card { display: none; }
+body.form-collapsed .form-summary { margin-bottom: 18px; }
+.form-summary button {
+  width: 100%; display: flex; align-items: center; gap: 10px; min-height: 48px;
+  padding: 8px 14px; background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); color: var(--text); font: inherit; text-align: left; cursor: pointer;
+}
+.form-summary button:hover { border-color: var(--accent); }
+.fs-text {
+  flex: 1 1 auto; min-width: 0; font-size: .85rem; line-height: 1.4; overflow: hidden;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+}
+.fs-act { flex: 0 0 auto; color: var(--accent); font-size: .78rem; font-weight: 700; white-space: nowrap; }
+
+/* 待ち時間の表示とキャンセル、再取得中の旧結果 */
+.loading-sub { color: var(--muted); font-size: .75rem; margin: -6px 0 10px; }
+.btn-cancel {
+  min-height: 44px; padding: 0 22px; margin-bottom: 14px; background: transparent;
+  border: 1px solid var(--border); color: var(--muted); border-radius: 999px;
+  font: inherit; font-size: .85rem; cursor: pointer;
+}
+.btn-cancel:hover { border-color: var(--accent); color: var(--accent); }
+#results { scroll-margin-top: 84px; }
+#results.is-stale { opacity: .4; pointer-events: none; transition: opacity .2s; }
+body.results-stale .multi-bar { opacity: .5; pointer-events: none; }
+
+/* 選択バー（結果がある間は常時表示） */
+.multi-bar .mb-all { flex: 0 0 auto; padding: 0 2px; font-size: .72rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.multi-bar button:disabled { opacity: .4; cursor: not-allowed; }
+
+/* 「選ぶ」ラベル付きチェック（詳細カード・サマリーカード共通） */
+.chk-pick {
+  margin-left: auto; display: flex; align-items: center; gap: 6px; min-height: 44px;
+  padding: 0 4px 0 12px; font-size: .8rem; font-weight: 700; color: var(--muted);
+  white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.chk-pick { position: relative; z-index: 1; }   /* 負のマージンで写真に重なる分も、写真より前に出してタップできるように */
+.chk-pick input { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.recipe-top, .sum-top { display: flex; align-items: center; gap: 6px; }
+.recipe-top .recipe-num, .sum-top .sum-num { margin-bottom: 0; }
+.recipe-top .chk-pick { margin-top: -12px; margin-bottom: -12px; margin-right: -6px; }
+.sum-top { margin-bottom: 4px; }
+.sum-top .chk-pick { margin-top: -12px; margin-bottom: -12px; margin-right: -8px; }
+.recipe-top .kept-badge, .sum-top .kept-badge { margin-left: 0; }
+.sum-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+
+/* 決定済みの提案 */
+.recipe-card.is-decided, .sum-card.is-decided { border-color: var(--green); }
+.keep-bar.is-decided { display: flex; gap: 10px; align-items: stretch; }
+.btn-keep.is-kept { flex: 1 1 auto; width: auto; opacity: 1; background: var(--green); color: #fff; cursor: default; }
+.btn-keep.is-kept:hover { background: var(--green); }
+.btn-unkeep {
+  flex: 0 0 auto; height: 52px; padding: 0 18px; background: transparent;
+  border: 1px solid var(--border); color: var(--muted); border-radius: 12px;
+  font: inherit; font-size: .85rem; cursor: pointer;
+}
+.btn-unkeep:hover { border-color: var(--accent); color: var(--accent); }
+.next-menu { margin: 6px 0 24px; }
+.btn-next {
+  width: 100%; min-height: 52px; background: var(--accent); color: #fff; border: none;
+  border-radius: 12px; font: inherit; font-size: .95rem; font-weight: 800; cursor: pointer;
+}
+
+/* よく使う食材（履歴の頻出）。1行で横にスクロール。チップは見た目34px・タップ領域44px */
+.tag-quick { display: flex; align-items: center; gap: 8px; margin-top: 4px; padding: 5px 0; overflow-x: auto; scrollbar-width: none; }
+.tag-quick:empty { display: none; }
+.tag-quick::-webkit-scrollbar { display: none; }
+.qlabel { flex: 0 0 auto; font-size: .72rem; color: var(--muted); }
+.qchip {
+  position: relative; flex: 0 0 auto; height: 34px; padding: 0 12px; white-space: nowrap;
+  background: var(--card2); border: 1px solid var(--border); color: var(--text);
+  border-radius: 999px; font: inherit; font-size: .8rem; cursor: pointer;
+}
+.qchip::after { content: ""; position: absolute; left: -2px; right: -2px; top: -6px; bottom: -6px; }
+.qchip:hover { border-color: var(--accent); }
+
+/* ヘッダー: 履歴の件数が付いても、タイトルとボタンが折り返さない */
+.app-header h1, .btn-reset, .btn-ghost { white-space: nowrap; }
+@media (max-width: 400px) {
+  .app-header h1 { font-size: 1.05rem; }
+  .header-actions { gap: 6px; }
+  .btn-ghost { padding: 7px 11px; }
+  .btn-reset { padding: 6px 10px; }
+}
+
+/* 履歴カードの✕が、あとから重なる写真に隠れて押せなかったのを直す */
+.hist-del { z-index: 2; }
+/* ==========================================================================
+   UX改善 Phase 3 — 調理中の使いやすさ
+   ========================================================================== */
+
+/* ---- 手順のタイマー（始める/一時停止/リセット/もう一度）。動作中は手順の下の行に出す ---- */
+.steps-list li { flex-wrap: wrap; }
+.timer-ctl { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.timer-ctl:not([data-st="idle"]) { flex: 0 0 100%; flex-wrap: wrap; padding-left: 30px; }
+.timer-ctl .timer-display { font-size: 1rem; min-width: 56px; text-align: left; }
+.timer-reset {
+  min-width: 44px; min-height: 44px; padding: 8px 12px; border-radius: 22px; cursor: pointer;
+  background: none; border: 1px solid var(--border); color: var(--muted);
+  font: inherit; font-size: .8rem; white-space: nowrap;
+}
+.timer-reset:hover { color: var(--text); border-color: var(--accent); }
+.steps-list li.step-flash { animation: stepFlash 1.8s ease-out; border-radius: 8px; }
+@keyframes stepFlash { 0%, 35% { background: rgba(245,200,66,.30); } 100% { background: transparent; } }
+
+/* ---- 動作中タイマーのフローティング表示（パネル(100〜140)より上、トースト(200)より下） ---- */
+.timer-dock {
+  position: fixed; left: 0; right: 0; z-index: 160; display: none;
+  flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0 12px;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+body.has-dock .timer-dock { display: flex; }
+body.has-multibar .timer-dock { bottom: calc(var(--mb-h, 72px) + 8px); }
+body.cook-open .timer-dock { bottom: calc(8px + env(safe-area-inset-bottom)); }
+.dock-chip {
+  pointer-events: auto; min-height: 44px; padding: 0 16px; border-radius: 22px; cursor: pointer;
+  background: var(--card2); color: var(--accent); border: 1px solid var(--accent);
+  font: inherit; font-size: .9rem; font-weight: 800; white-space: nowrap;
+  font-variant-numeric: tabular-nums; box-shadow: 0 2px 10px rgba(0,0,0,.45);
+}
+.dock-chip.is-paused { border-style: dashed; border-color: var(--muted); color: var(--muted); }
+.dock-chip.is-done { background: var(--green); border-color: var(--green); color: #fff; animation: dockPulse 1s ease-in-out infinite; }
+@keyframes dockPulse { 0% { box-shadow: 0 2px 10px rgba(0,0,0,.45), 0 0 0 0 rgba(76,175,130,.75); } 100% { box-shadow: 0 2px 10px rgba(0,0,0,.45), 0 0 0 12px rgba(76,175,130,0); } }
+@media (prefers-reduced-motion: reduce) {
+  .dock-chip.is-done { animation: none; }
+  .steps-list li.step-flash { animation: none; background: rgba(245,200,66,.30); }
+}
+/* 表示中は、下の内容とトーストがフローティングに隠れないようにする */
+body.has-dock { padding-bottom: calc(60px + var(--dock-h, 0px)); }
+body.has-dock.has-multibar { padding-bottom: calc(var(--mb-h, 72px) + var(--dock-h, 0px) + 24px); }
+body.has-dock .panel-overlay { padding-bottom: calc(var(--dock-h, 0px) + 16px); }
+body.has-dock .toast { bottom: calc(24px + env(safe-area-inset-bottom) + var(--dock-h, 0px) + 8px); }
+body.has-dock.has-multibar .toast { bottom: calc(var(--mb-h, 72px) + var(--dock-h, 0px) + 20px); }
+
+/* ---- 材料の縦リスト ---- */
+.ing-list { list-style: none; display: flex; flex-direction: column; }
+.ing-row { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--border); }
+.ing-row:last-child { border-bottom: none; }
+.ing-main {
+  flex: 1 1 auto; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 10px;
+  padding: 6px 2px; background: none; border: none; color: var(--text);
+  font: inherit; font-size: .9rem; text-align: left; cursor: pointer;
+}
+.ing-check {
+  flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%;
+  border: 2px solid var(--border); position: relative;
+}
+.ing-row.is-have .ing-check { background: var(--green); border-color: var(--green); }
+.ing-row.is-have .ing-check::after {
+  content: "✓"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: .8rem; font-weight: 800;
+}
+.ing-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.ing-amt {
+  flex: 0 0 auto; max-width: 45%; text-align: right; color: var(--muted);
+  font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.ing-row.is-have .ing-name, .ing-row.is-have .ing-amt { opacity: .5; }
+.ing-row .chip-sub-orig { font-size: .82rem; }
+.ing-row .chip-sub-note { color: var(--accent); font-size: .82rem; }
+.ing-row .chip-sub.ing-change {
+  flex: 0 0 auto; min-width: 56px; min-height: 44px; padding: 0 14px; border-radius: 22px;
+  background: rgba(108,138,255,.15); border: 1px solid var(--accent); color: var(--accent);
+  font: inherit; font-size: .82rem; font-weight: 700; text-align: center; cursor: pointer;
+}
+.ing-row .chip-sub.ing-change.chip-sub--selected { background: var(--accent); color: #fff; }
+
+/* ---- 調理モード・更新取り消し ---- */
+.btn-cook {
+  display: block; width: 100%; min-height: 48px; margin: 0 0 12px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--accent2); background: rgba(255,127,80,.14); color: var(--accent2);
+  font: inherit; font-size: .95rem; font-weight: 800;
+}
+.undo-update { margin: 0 0 12px; }
+.btn-undo-update {
+  display: block; width: 100%; min-height: 44px; border-radius: 10px; cursor: pointer;
+  border: 1px dashed var(--accent); background: none; color: var(--accent); font: inherit; font-weight: 700;
+}
+#cook-panel { z-index: 130; padding: 0; background: var(--bg); backdrop-filter: none; align-items: stretch; overflow: hidden; }
+.cook-box {
+  width: 100%; max-width: 720px; margin: 0 auto; height: 100%; display: flex; flex-direction: column;
+  padding: max(12px, calc(env(safe-area-inset-top) + 6px)) 16px max(12px, env(safe-area-inset-bottom));
+}
+body.has-dock #cook-panel .cook-box { padding-bottom: calc(var(--dock-h, 0px) + 12px + env(safe-area-inset-bottom)); }
+.cook-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex: 0 0 auto; }
+.cook-title { flex: 1; min-width: 0; font-size: 1rem; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cook-main { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 8px 2px 16px; -webkit-overflow-scrolling: touch; }
+.cook-sec { font-size: 1.05rem; font-weight: 800; margin-bottom: 10px; }
+.cook-ing .ing-main { font-size: 1.1rem; min-height: 56px; }
+.cook-hint { margin-top: 14px; color: var(--muted); font-size: .85rem; }
+.cook-stepno { font-size: .9rem; font-weight: 800; color: var(--accent); margin-bottom: 8px; }
+.cook-step { font-size: 1.4rem; line-height: 1.7; font-weight: 600; overflow-wrap: anywhere; }
+.cook-timer { margin-top: 18px; }
+.cook-timer .timer-ctl { flex: 0 0 auto; padding-left: 0; }
+.cook-timer .timer-btn, .cook-timer .timer-reset { min-height: 56px; font-size: 1rem; }
+.cook-timer .timer-display { font-size: 2rem; min-width: 0; }
+.timer-ctl[data-st="run"] .timer-btn { font-size: 1.15rem; min-width: 56px; }   /* ⏸ が小さく見えないように */
+.cook-timer .timer-ctl[data-st="run"] .timer-btn { font-size: 1.4rem; min-width: 72px; }
+.cook-nav { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.cook-nav button {
+  flex: 1 1 0; min-height: 56px; border-radius: 14px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--card2); color: var(--text);
+  font: inherit; font-size: 1.05rem; font-weight: 800;
+}
+.cook-nav .cook-next { background: var(--accent); border-color: var(--accent); color: #fff; }
+.cook-nav button:disabled { opacity: .35; cursor: not-allowed; }
+.cook-prog { flex: 0 0 auto; min-width: 76px; text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* ---- チャット: 開くボタンをボタンらしく。会話が空のときは質問例 ---- */
+.chat-toggle {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  min-height: 44px; background: var(--card2); border: 1px solid var(--accent); color: var(--accent); font-weight: 700;
+}
+.chat-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.chat-chip {
+  min-height: 44px; padding: 0 14px; border-radius: 22px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--card2); color: var(--text); font: inherit; font-size: .85rem;
+}
+.chat-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ==========================================================================
+   UX改善 Phase 4 — 履歴・買い物リスト
+   ========================================================================== */
+
+/* sticky の基準は、スクロールする .panel-overlay の「余白を除いた内側」。その余白ぶん（--ov-pt/--ov-pb）を引いて、
+   画面の端にぴったり付ける */
+.panel-overlay { --ov-pt: max(16px, calc(env(safe-area-inset-top) + 8px)); --ov-pb: max(16px, env(safe-area-inset-bottom)); }
+body.has-dock .panel-overlay { --ov-pb: calc(var(--dock-h, 0px) + 16px); }
+
+/* パネルの見出しは上に固定する（長い履歴でも ✕ にすぐ届く）。下の内容が透けないよう背景は不透明 */
+.panel-head {
+  position: sticky; top: calc(-1 * var(--ov-pt)); z-index: 5;
+  margin: -16px -16px 14px; padding: 8px 16px;
+  background: var(--card); border-bottom: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+}
+
+/* 履歴の選択バーは下に固定する。動作中タイマー（--dock-h）や下端の余白に重ならない高さへ置く */
+:root { --hb-b: calc(8px + env(safe-area-inset-bottom)); }
+body.has-dock { --hb-b: calc(var(--dock-h, 0px) + 16px + env(safe-area-inset-bottom)); }
+body.has-dock.has-multibar { --hb-b: calc(var(--mb-h, 72px) + var(--dock-h, 0px) + 16px); }
+.hist-bar {
+  position: sticky; bottom: calc(var(--hb-b) - var(--ov-pb)); z-index: 6;
+  box-shadow: 0 6px 20px rgba(0,0,0,.45);
+}
+/* バーが出ている間は、トーストをバーの上に出す（--hb-top はバーの上端から画面の下端までの距離。スクロールで変わる） */
+body.has-histbar .toast,
+body.has-histbar.has-multibar .toast,
+body.has-histbar.has-dock .toast,
+body.has-histbar.has-dock.has-multibar .toast { bottom: calc(var(--hb-top, 88px) + 12px); }
+
+/* 幅560px未満では、パネルを全画面にする（余白・角丸なし） */
+@media (max-width: 559px) {
+  .panel-overlay { padding: 0; --ov-pt: 0px; --ov-pb: 0px; }
+  body.has-dock .panel-overlay { padding-bottom: 0; --ov-pb: 0px; }
+  .panel-overlay > .panel {
+    max-width: none; margin: 0; border: none; border-radius: 0;
+    min-height: 100vh; min-height: 100dvh;
+    padding: 0 14px calc(16px + env(safe-area-inset-bottom));
+  }
+  body.has-dock .panel-overlay > .panel { padding-bottom: calc(24px + env(safe-area-inset-bottom) + var(--dock-h, 0px)); }
+  .panel-head {
+    margin: 0 -14px 12px; border-radius: 0;
+    padding: max(8px, env(safe-area-inset-top)) 14px 8px;
+  }
+}
+
+/* 買い物リスト・タイムライン: 「いつ作ったか」と「🔄 作り直す」 */
+.cache-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.cache-meta-txt { flex: 1; min-width: 0; font-size: .74rem; color: var(--muted); line-height: 1.5; }
+.btn-regen {
+  flex: 0 0 auto; min-height: 44px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--card2); color: var(--text);
+  font: inherit; font-size: .8rem; font-weight: 700; white-space: nowrap; cursor: pointer;
+}
+.btn-regen:hover { border-color: var(--accent); }
+.btn-regen:disabled { opacity: .55; cursor: default; }
+.cache-meta-txt .nw { white-space: nowrap; }
+.sl-item.checked .amt { color: var(--muted); font-weight: 600; }
+
+/* 狭い画面の選択バー: 1行目に件数、2行目に3つのボタンを並べる（押しやすい高さで、2段に収める） */
+@media (max-width: 559px) {
+  .hist-bar.show { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: 6px 8px; align-items: center; }
+  .hist-bar .mb-count { grid-column: 1 / -1; margin: 0; }
+  .hist-bar button { min-height: 44px; padding: 8px 10px; }
+}
+
+/* ヘッダー: 🛒 が増えても1行に収める。狭い画面ではロゴの🍳を省き、それでも足りなければタイトルを … にする */
+.app-header { gap: 8px; }
+.app-header h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.header-actions { flex: 0 0 auto; }
+.btn-cart { position: relative; }
+.btn-cart::after { content: ""; position: absolute; inset: -7px -4px; }   /* 見た目は小さいまま、押せる範囲を44px角に */
+@media (max-width: 400px) {
+  .app-header h1 { font-size: 1rem; }
+  .app-header h1 .logo { display: none; }
+  .header-actions { gap: 4px; }
+  .btn-ghost { padding: 7px 8px; }
+  .btn-reset { padding: 6px 7px; }
+  .btn-ghost .count { margin-left: 2px; font-size: .74rem; }
+}

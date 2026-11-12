@@ -14,21 +14,34 @@
 <body>
 
 <header class="app-header">
-  <h1>🍳 冷蔵庫レシピ</h1>
+  <h1><span class="logo">🍳 </span>冷蔵庫レシピ</h1>
   <div class="header-actions">
+    <button class="btn-ghost btn-cart" id="btn-shopping" onclick="openLastShopping()" aria-label="買い物リスト（最後に作ったリストを開く）" title="買い物リスト">🛒</button>
     <button class="btn-ghost" id="btn-history" onclick="openHistory()">📚 履歴<span class="count" id="hist-count"></span></button>
     <button class="btn-reset" onclick="resetAll()">🗑 リセット</button>
   </div>
 </header>
 
+<!-- 条件の要約バー（提案結果があるとき。タップで条件欄を開閉） -->
+<div class="form-summary" id="form-summary">
+  <button type="button" id="form-summary-btn" onclick="toggleForm()" aria-expanded="true" aria-controls="form-card">
+    <span class="fs-text" id="form-summary-text">提案の条件</span>
+    <span class="fs-act" id="form-summary-act">▲ 閉じる</span>
+  </button>
+</div>
+
 <!-- Form -->
-<div class="form-card">
+<div class="form-card" id="form-card">
   <div class="form-group">
-    <label class="form-label">冷蔵庫の食材</label>
-    <div class="tag-input-wrap" id="tag-wrap">
-      <input type="text" id="ingredient-input" placeholder="例: 鶏肉、にんじん…（Enterで追加）">
+    <label class="form-label" for="ingredient-input">冷蔵庫の食材</label>
+    <div class="tag-row">
+      <div class="tag-input-wrap" id="tag-wrap">
+        <input type="text" id="ingredient-input" placeholder="例: 鶏肉、にんじん" autocomplete="off">
+      </div>
+      <button type="button" class="btn-tag-add" onclick="addFromInput()">＋ 追加</button>
     </div>
-    <p class="tag-hint">Enterキー または カンマで追加。クリックで削除。</p>
+    <div class="tag-quick" id="tag-quick"></div>
+    <p class="tag-hint">Enter・読点（、）で追加。✕で削除</p>
   </div>
 
   <div class="form-group">
@@ -71,7 +84,8 @@
   <button class="btn-suggest" id="btn-suggest" onclick="suggest()">✨ レシピを提案する</button>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="timer-dock" id="timer-dock"></div>
 
 <!-- Substitution modal -->
 <div class="modal-overlay" id="sub-modal" onclick="closeModal(event)">
@@ -95,6 +109,21 @@
 </div>
 
 <!-- History panel -->
+<div class="panel-overlay" id="cook-panel">
+  <div class="cook-box" role="dialog" aria-modal="true" aria-label="調理モード">
+    <div class="cook-head">
+      <div class="cook-title" id="cook-title"></div>
+      <button class="panel-close" onclick="closeCookMode()" aria-label="調理モードを閉じる">✕</button>
+    </div>
+    <div class="cook-main" id="cook-main"></div>
+    <div class="cook-nav">
+      <button type="button" class="cook-prev" id="cook-prev" onclick="cookMove(-1)">◀ 前へ</button>
+      <div class="cook-prog" id="cook-prog" aria-live="polite"></div>
+      <button type="button" class="cook-next" id="cook-next" onclick="cookMove(1)">次へ ▶</button>
+    </div>
+  </div>
+</div>
+
 <div class="panel-overlay" id="history-panel">
   <div class="panel" role="dialog" aria-modal="true" aria-label="決定した献立の履歴">
     <div class="panel-head">
@@ -119,7 +148,7 @@
       <button onclick="timelineFromHistory()">⏱ 並行調理</button>
     </div>
     <div class="panel-foot">
-      <button onclick="exportHistory('text')">📋 全部コピー</button>
+      <button id="hist-copy-btn" onclick="exportHistory('text')">📋 表示中の履歴をコピー</button>
       <button onclick="exportHistory('json')">⬇ JSONで保存</button>
       <button onclick="importHistoryPrompt()">⬆ JSONから復元</button>
     </div>
@@ -158,6 +187,8 @@
 <div class="loading" id="loading">
   <div class="spinner"></div>
   <div class="loading-msg" id="loading-msg">✨ 食材の組み合わせを考えています…</div>
+  <div class="loading-sub">経過 <span id="loading-sec">0</span>秒（通常は20〜40秒ほど）</div>
+  <button type="button" class="btn-cancel" id="btn-cancel" onclick="cancelLoading()">キャンセル</button>
   <div class="summary-row" id="skeleton-row">
     <div class="sum-card sk-card">
       <div class="sk" style="height:12px;width:36%;margin-bottom:10px"></div>
@@ -185,11 +216,11 @@
 
 <!-- 複数選択ツールバー -->
 <div class="multi-bar" id="multi-bar">
-  <span class="mb-count" id="mb-count">0件選択中</span>
-  <button class="sub" onclick="clearSelection()">解除</button>
-  <button onclick="openShoppingList()">🛒 買い物リスト</button>
-  <button onclick="openTimeline()">⏱ 並行調理</button>
-  <button onclick="keepSelected()">✅ まとめて決定</button>
+  <span class="mb-all" id="mb-all">全0品が対象</span>
+  <button class="sub" id="mb-clear" style="display:none" onclick="clearSelection()" aria-label="選択を解除"><span class="mb-count" id="mb-count">0件</span> ✕</button>
+  <button onclick="openShoppingList()" aria-label="買い物リストを作る（未選択なら全部）">🛒 買い物</button>
+  <button onclick="openTimeline()" aria-label="並行調理の段取りを作る（未選択なら全部）">⏱ 段取り</button>
+  <button id="mb-decide" onclick="keepSelected()" aria-label="選んだレシピをまとめて決定" disabled>✅ 決定</button>
 </div>
 
 <footer class="app-footer">

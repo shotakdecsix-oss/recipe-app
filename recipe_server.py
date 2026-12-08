@@ -28,7 +28,7 @@ if os.path.exists(CONFIG_PATH):
 
 ANTHROPIC_KEY = os.environ.get("ANTHROPIC_API_KEY") or CFG.get("anthropic_api_key", "")
 MODEL         = os.environ.get("MODEL")              or CFG.get("model", "claude-haiku-4-5")
-QUALITY_MODEL = os.environ.get("QUALITY_MODEL")      or CFG.get("quality_model", "claude-sonnet-4-5")
+QUALITY_MODEL = os.environ.get("QUALITY_MODEL")      or CFG.get("quality_model", "claude-sonnet-5-5")
 PORT          = int(os.environ.get("PORT", CFG.get("port", 5050)))
 # 料理写真（Pexels）。未設定なら写真機能は無効になるだけでアプリは動く
 PEXELS_KEY    = os.environ.get("PEXELS_API_KEY")     or CFG.get("pexels_api_key", "")
@@ -395,8 +395,19 @@ def _extract_json(raw: str) -> str:
     return raw
 
 
-def call_claude(prompt: str, max_tokens: int = 4096, model: str = None):
-    message = anthropic_client.messages.create(
+def _create(**kwargs):
+    # Sonnet 5.5 は指定しないと思考がONになるので、最小設定にする
+    if kwargs["model"].startswith("claude-sonnet-5-5"):
+        kwargs["extra_body"] = {"thinking": {"type": "between_tools"}}
+    return anthropic_client.messages.create(**kwargs)
+
+
+def _text(message) -> str:
+    return "".join(b.text for b in message.content if getattr(b, "type", "text") == "text")
+
+
+def call_claude(prompt: str, max_tokens: int = 6000, model: str = None):
+    message = _create(
         model=model or MODEL,
         max_tokens=max_tokens,
         messages=[{"role": "user", "content": prompt}],
@@ -404,7 +415,7 @@ def call_claude(prompt: str, max_tokens: int = 4096, model: str = None):
     if message.stop_reason == "max_tokens":
         print("[WARN] Claude hit max_tokens limit — response truncated")
 
-    raw = _extract_json(message.content[0].text)
+    raw = _extract_json(_text(message))
     print(f"[DEBUG] stop_reason={message.stop_reason}, raw length={len(raw)}")
     try:
         return json.loads(raw)
@@ -416,12 +427,12 @@ def call_claude(prompt: str, max_tokens: int = 4096, model: str = None):
 
 def _ask_json(prompt: str, max_tokens: int, model: str = None):
     """単発でJSONを返させる共通ヘルパー。"""
-    message = anthropic_client.messages.create(
+    message = _create(
         model=model or MODEL,
         max_tokens=max_tokens,
         messages=[{"role": "user", "content": prompt}],
     )
-    return json.loads(_extract_json(message.content[0].text))
+    return json.loads(_extract_json(_text(message)))
 
 
 def _steps_block(recipe: dict) -> str:
@@ -671,13 +682,13 @@ def chat():
 回答は簡潔に（200字以内を目安）。"""
 
     try:
-        resp = anthropic_client.messages.create(
+        resp = _create(
             model=model,
             max_tokens=600,
             system=system,
             messages=trimmed + [{"role": "user", "content": message}],
         )
-        return jsonify({"reply": resp.content[0].text.strip()})
+        return jsonify({"reply": _text(resp).strip()})
     except anthropic.APIError as e:
         print(f"[ERROR] /api/chat: {e}")
         return jsonify({"error": "Claude APIエラーが発生しました"}), 502

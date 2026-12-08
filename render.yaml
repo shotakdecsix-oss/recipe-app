@@ -14,4 +14,4 @@ services:
         value: claude-haiku-4-5
       # 「じっくり（高品質）」を選んだときに使うモデル
       - key: QUALITY_MODEL
-        value: claude-sonnet-4-5
+        value: claude-sonnet-5-5
